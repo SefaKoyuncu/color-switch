@@ -19,6 +19,10 @@ function keyForMode(mode: Mode): string {
   }
 }
 
+function scoreKeyForMode(mode: string): string {
+  return `best_score_${mode.toLowerCase().replace(/\s+/g, '_')}`;
+}
+
 export class UnlockPrefs {
   private static prefs: preferences.Preferences | null = null;
 
@@ -56,6 +60,20 @@ export class UnlockPrefs {
       unlockedHard: UnlockPrefs.isUnlocked(ctx, Mode.HARD),
       unlockedExpert: UnlockPrefs.isUnlocked(ctx, Mode.EXPERT)
     };
+  }
+
+  static getBestScore(ctx: common.Context, mode: string): number {
+    UnlockPrefs.ensure(ctx);
+    return UnlockPrefs.prefs!.getSync(scoreKeyForMode(mode), 0) as number;
+  }
+
+  static setBestScore(ctx: common.Context, mode: string, score: number): void {
+    UnlockPrefs.ensure(ctx);
+    const currentBest = UnlockPrefs.getBestScore(ctx, mode);
+    if (score > currentBest) {
+      UnlockPrefs.prefs!.putSync(scoreKeyForMode(mode), score);
+      UnlockPrefs.prefs!.flush();
+    }
   }
 }
 

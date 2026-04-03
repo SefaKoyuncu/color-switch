@@ -8,6 +8,9 @@ export struct GameQuestionCard {
   @Link currIndex: number
   @Link score: number
   @Link bonusMs: number
+  @State feedbackOpacity: number = 0
+  @State feedbackText: string = ''
+  @State feedbackColor: Color = Color.Green
   private haptic: HapticService = new HapticService();
 
   private colorFromName(name: string): Color {
@@ -33,19 +36,38 @@ export struct GameQuestionCard {
       this.bonusMs = this.bonusMs + 5000
       AppStorage.setOrCreate('score', this.score);
       this.haptic.ok();
-
+      this.feedbackText = '+5s'
+      this.feedbackColor = Color.Green
     } else {
       this.score = this.score - 10
       this.bonusMs = this.bonusMs - 10000
       AppStorage.setOrCreate('score', this.score);
       this.haptic.nok()
-
+      this.feedbackText = '-10s'
+      this.feedbackColor = Color.Red
     }
-    this.currIndex = this.currIndex + 1
+
+    animateTo({ duration: 300, curve: Curve.EaseIn }, () => {
+      this.feedbackOpacity = 1.0
+    })
+
+    setTimeout(() => {
+      animateTo({ duration: 300, curve: Curve.EaseOut }, () => {
+        this.feedbackOpacity = 0
+      })
+      this.currIndex = this.currIndex + 1
+    }, 400)
   }
 
   build() {
     Column({ space: 12 }) {
+      Text(this.feedbackText)
+        .fontSize(20)
+        .fontWeight(FontWeight.Bold)
+        .fontColor(this.feedbackColor)
+        .opacity(this.feedbackOpacity)
+        .position({ x: '42%', y: -10 })
+
       Row({ space: 8 }) {
         Text(this.quiz.word)
           .fontSize(28).fontWeight(FontWeight.Bold)

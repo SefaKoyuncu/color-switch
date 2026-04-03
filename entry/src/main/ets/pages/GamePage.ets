@@ -13,9 +13,13 @@ export struct GamePage {
   @State remainingMsState: number = START_MS
   @State usedSecUI: number = 0
   @State totalSecUI: number = Math.ceil(START_MS / 1000)
+  @State isUrgent: boolean = false
+  @State timerScale: number = 1.0
   baseVm: BaseViewModel = new BaseViewModel();
   private gradientColor: LinearGradient =
     new LinearGradient([{ color: Color.Yellow, offset: 0.5 }, { color: Color.Orange, offset: 1.0 }])
+  private urgentGradientColor: LinearGradient =
+    new LinearGradient([{ color: Color.Red, offset: 0.5 }, { color: '#ff5c00', offset: 1.0 }])
   @State score: number = 0
   @State gameList: QuizItem[] = []
   @State currIndex: number = 0
@@ -65,6 +69,20 @@ export struct GamePage {
     this.remainingMsState = remain
     this.totalSecUI = Math.ceil(totalMs / 1000)
     this.usedSecUI = Math.floor((totalMs - remain) / 1000)
+    this.isUrgent = remain < 10000
+
+    if (this.isUrgent) {
+      animateTo({ duration: 500, curve: Curve.EaseInOut, iterations: 1, playMode: PlayMode.Alternate }, () => {
+        this.timerScale = 1.15
+      })
+      setTimeout(() => {
+        animateTo({ duration: 500, curve: Curve.EaseInOut }, () => {
+          this.timerScale = 1.0
+        })
+      }, 500)
+    } else {
+      this.timerScale = 1.0
+    }
 
     if (remain <= 0 || this.currIndex >= this.gameList.length) {
       this.stopTicker()
@@ -98,15 +116,17 @@ export struct GamePage {
       Progress({ value: this.usedSecUI, total: this.totalSecUI, type: ProgressType.Ring })
         .width('100%')
         .style({ strokeWidth: 12, enableSmoothEffect: true })
-        .color(this.gradientColor)
+        .color(this.isUrgent ? this.urgentGradientColor : this.gradientColor)
         .zIndex(1)
+        .scale({ x: this.timerScale, y: this.timerScale })
 
       Text(this.fmt(this.remainingMsState))
-        .fontColor(Color.White)
+        .fontColor(this.isUrgent ? Color.Red : Color.White)
         .fontSize(20)
         .fontWeight(FontWeight.Bolder)
         .offset({ x: 0, y: -80 })
         .zIndex(2)
+        .scale({ x: this.timerScale, y: this.timerScale })
 
       if (this.remainingMsState > 0 && this.currIndex < this.gameList.length) {
         GameQuestionCard({

@@ -1,6 +1,6 @@
 import { NavigationService } from '../services/NavigationService';
 import { HomePage } from './HomePage'
-import { TrainingListPage } from './TrainingListPage '
+import { TrainingListPage } from './TrainingListPage'
 import { ModeListPage } from './ModeListPage'
 import { GamePage } from './GamePage'
 import { ResultPage } from './ResultPage'
