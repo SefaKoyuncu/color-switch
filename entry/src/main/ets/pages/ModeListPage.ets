@@ -110,9 +110,24 @@ export struct ModeListPage {
                 .fontColor(this.isModeUnlocked(item) ? Color.White : Color.Gray)
 
               Blank()
-              Text(this.isModeUnlocked(item) ? 'Unlocked' : 'Locked')
-                .fontSize(12)
-                .fontColor(this.isModeUnlocked(item) ? Color.Orange : Color.Gray)
+
+              if (this.isModeUnlocked(item)) {
+                Column() {
+                  Text('Best')
+                    .fontSize(10)
+                    .fontColor(Color.White)
+                    .opacity(0.6)
+                  Text(`${UnlockPrefs.getBestScore(this.context as common.Context, item)}`)
+                    .fontSize(14)
+                    .fontColor(Color.Orange)
+                    .fontWeight(FontWeight.Bold)
+                }
+                .alignItems(HorizontalAlign.End)
+              } else {
+                Text('Locked')
+                  .fontSize(12)
+                  .fontColor(Color.Gray)
+              }
             }
             .padding({
               left: 26,

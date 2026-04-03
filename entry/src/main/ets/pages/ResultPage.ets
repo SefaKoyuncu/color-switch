@@ -1,11 +1,15 @@
 import { MODES_ENUMS } from '../viewmodel/Modes'
+import { UnlockPrefs } from '../utils/UnlockPrefs'
+import { common } from '@kit.AbilityKit'
 
 @Component
 export struct ResultPage {
   @State score: number = 0
+  @State bestScore: number = 0
   @State gameMode: string = MODES_ENUMS.Easy
   @State rankTitle: string = ''
   @State rankTip: string = ''
+  @StorageLink('context') context: Context | undefined = AppStorage.get('context')
 
   aboutToAppear(): void {
     const score: number | undefined = AppStorage.get('score')
@@ -17,6 +21,10 @@ export struct ResultPage {
     if (mode !== undefined) {
       this.gameMode = mode
     }
+
+    const ctx = this.context as common.Context
+    UnlockPrefs.setBestScore(ctx, this.gameMode, this.score)
+    this.bestScore = UnlockPrefs.getBestScore(ctx, this.gameMode)
 
     this.rankTitle = this.getRankForScore(this.gameMode, this.score)
     this.rankTip = this.getTipForRank(this.rankTitle)
@@ -102,6 +110,18 @@ export struct ResultPage {
         .fontSize(16)
         .fontWeight(FontWeight.Bolder)
         .fontColor(Color.White)
+
+      if (this.score >= this.bestScore && this.score > 0) {
+        Text('New Best! 🏆')
+          .fontSize(14)
+          .fontColor(Color.Yellow)
+          .fontWeight(FontWeight.Bold)
+      } else {
+        Text(`Best: ${this.bestScore}`)
+          .fontSize(14)
+          .fontColor(Color.White)
+          .opacity(0.8)
+      }
 
       Text(this.rankTitle)
         .fontSize(18)
