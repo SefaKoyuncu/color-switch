@@ -1,15 +1,15 @@
-import vibrator from '@ohos.vibrator';
-
-
-type VibrateUsage = 'unknown' | 'notification' | 'ring' | 'alarm';
-interface VibrateAttribute { usage: VibrateUsage }
-interface TimeVibrateEffect { type: 'time'; duration: number }
-
+import { vibrator } from '@kit.SensorServiceKit';
 
 export class HapticService {
   async vibrate(ms: number): Promise<void> {
     try {
-      await vibrator.startVibration({ type: 'time', duration: ms } as TimeVibrateEffect, { usage: 'unknown' } as VibrateAttribute);
+      await vibrator.startVibration({
+        type: 'time',
+        duration: ms
+      }, {
+        id: 0,
+        usage: 'alarm'
+      });
     } catch (e) {
       console.error('vibration error', JSON.stringify(e));
     }
